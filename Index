@@ -1,0 +1,693 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  Shield, Cpu, Activity, Menu, X, Lock, Server, FileText, Search, Zap, Play, 
+  CheckCircle2, AlertTriangle, ArrowRight, Printer, AlertOctagon, Calendar, 
+  BarChart3, Target, Terminal, ScanLine, Binary, Layers, Globe, ChevronRight, 
+  Eye, Database, Wifi, FileWarning, Siren, Info, Microscope, Bot, TrendingUp, 
+  BrainCircuit, Mail, MessageSquare, GraduationCap, BookOpen, Users, Award, 
+  Layout, Briefcase, Calculator, Heart
+} from 'lucide-react';
+
+// --- CONFIGURACIÓN DE LOGO ---
+const SoatLogo = ({ className = "h-10", lightMode = false }) => {
+  const userLogo = "https://drive.google.com/thumbnail?id=17qdtsa3ZOz1lAY0_Q-ozxgcyZfdWKKeH&sz=w1000"; 
+  if (userLogo && userLogo.length > 10) {
+    return (
+      <img src={userLogo} alt="SOAT Logo" className={`${className} object-contain drop-shadow-[0_0_15px_rgba(255,255,255,0.7)]`} 
+        onError={(e) => { e.target.onerror = null; e.target.style.display = 'none'; e.target.nextSibling.style.display = 'block'; }} />
+    );
+  }
+  return (
+    <svg viewBox="0 0 160 50" className={className} xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stopColor="#43a047"/><stop offset="100%" stopColor="#2e7d32"/></linearGradient></defs>
+      <text x="5" y="38" fontFamily="Arial" fontWeight="900" fontSize="38" fill={lightMode?"#111":"#fff"} letterSpacing="-2">SOAT</text>
+      <path d="M 45 35 Q 70 5 95 30 T 125 25" stroke="url(#g)" strokeWidth="3.5" fill="none" strokeLinecap="round"/>
+      <circle cx="125" cy="25" r="3.5" fill="#43a047" /><text x="120" y="18" fontFamily="Arial" fontSize="8" fill={lightMode?"#111":"#fff"}>®</text>
+    </svg>
+  );
+};
+
+// --- BACKGROUND VIDEO ---
+const YouTubeBackground = () => (
+  <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none z-0 bg-black">
+    <div className="absolute inset-0 bg-cover bg-center opacity-50" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=2000&q=80')" }}></div>
+    <iframe className="absolute w-full h-[300%] -top-[100%] lg:h-[140%] lg:-top-[20%] z-10 opacity-60 mix-blend-screen scale-150" 
+      src="https://www.youtube.com/embed/gHJEgaO4iJc?autoplay=1&mute=1&controls=0&loop=1&playlist=gHJEgaO4iJc&playsinline=1&showinfo=0&rel=0&iv_load_policy=3&disablekb=1" frameBorder="0"></iframe>
+    <div className="absolute inset-0 bg-gradient-to-b from-[#050505] via-[#050505]/60 to-[#050505] z-20"></div>
+    <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-overlay z-20"></div>
+  </div>
+);
+
+// --- SLOGAN ---
+const SoatSlogan = () => (
+  <div className="relative inline-flex flex-col items-center justify-center py-4 mb-10 animate-fade-in-up w-full max-w-4xl mx-auto z-30">
+    <div className="w-full h-[15px] mb-1 relative overflow-visible"><svg width="100%" height="15" viewBox="0 0 400 15" preserveAspectRatio="none" className="absolute bottom-0 left-0 w-full overflow-visible opacity-80"><path d="M0 0 Q 200 15 400 0" fill="none" stroke="#fbbf24" strokeWidth="1.5" strokeLinecap="round" /></svg></div>
+    <div className="text-gray-200 font-bold uppercase text-center font-sans px-4 z-10 flex flex-col items-center justify-center drop-shadow-md">
+      <span className="block text-xs md:text-sm lg:text-base tracking-[0.2em] md:tracking-[0.3em] leading-tight">Seguridad para la Operación,</span>
+      <span className="block text-xs md:text-sm lg:text-base tracking-[0.2em] md:tracking-[0.3em] leading-tight mt-1">Administración y Tecnología</span>
+    </div>
+    <div className="w-full h-[15px] mt-1 relative overflow-visible"><svg width="100%" height="15" viewBox="0 0 400 15" preserveAspectRatio="none" className="absolute top-0 left-0 w-full overflow-visible opacity-80"><path d="M0 15 Q 200 0 400 15" fill="none" stroke="#43a047" strokeWidth="1.5" strokeLinecap="round" /></svg></div>
+  </div>
+);
+
+// --- DATOS DE CURSOS (PRESERVED) ---
+const courseCatalog = [
+  { id: 5, cat: "Normatividad", title: "NOM-035-STPS-2018", hours: "8 hrs", icon: FileWarning, obj: "Identificar, analizar y prevenir factores de riesgo psicosocial.", topics: ["Objetivo de la norma", "Factores de riesgo", "Obligaciones del patrón", "Guías de referencia I, II y III"] },
+  { id: 6, cat: "Normatividad", title: "Taller NOM-035 (Implementación)", hours: "8 hrs", icon: Users, obj: "Implementar programas y mejoras para un entorno organizacional favorable.", topics: ["Aplicación de cuestionarios", "Análisis de resultados", "Medidas de prevención", "Evaluación de conformidad"] },
+  { id: 7, cat: "Normatividad", title: "Prevención de Lavado de Dinero (PLD)", hours: "8 hrs", icon: Search, obj: "Conocimiento regulatorio para actividades vulnerables.", topics: ["Marco regulatorio", "Manual PLD", "Conoce a tu cliente", "Reportes regulatorios"] },
+  { id: 8, cat: "Normatividad", title: "Protección de Datos Personales", hours: "10 hrs", icon: Lock, obj: "Cumplimiento de LFPDPPP y seguridad de la información.", topics: ["Datos personales", "Aviso de privacidad", "Derechos ARCO", "Medidas de seguridad"] },
+  { id: 9, cat: "Normatividad", title: "Seguridad ISO 27000", hours: "10 hrs", icon: Shield, obj: "Implementación de SGSI y controles de seguridad.", topics: ["Políticas de seguridad", "Gestión de activos", "Control de accesos", "Gestión de incidentes"] },
+  { id: 10, cat: "Normatividad", title: "Estándar PCI-DSS", hours: "10 hrs", icon: props => <div className="text-[10px] font-bold border border-current px-1 rounded h-6 w-8 flex items-center justify-center">PCI</div>, obj: "Seguridad de datos en industria de tarjetas de pago.", topics: ["Requisitos PCI-DSS", "Protección de datos del titular", "Control de acceso", "Monitoreo y pruebas"] },
+  { id: 11, cat: "Tecnología", title: "Excel Básico", hours: "18 hrs", icon: Calculator, obj: "Manejo de entorno, fórmulas y funciones básicas.", topics: ["Entorno gráfico", "Fórmulas básicas", "Formatos condicionales", "Gráficos simples"] },
+  { id: 12, cat: "Tecnología", title: "Excel Intermedio", hours: "18 hrs", icon: Calculator, obj: "Bases de datos, funciones lógicas y tablas dinámicas.", topics: ["Funciones anidadas", "Validación de datos", "Tablas dinámicas", "Vínculos"] },
+  { id: 13, cat: "Tecnología", title: "Excel Avanzado", hours: "18 hrs", icon: Calculator, obj: "Macros, VBA y automatización de procesos.", topics: ["Macros grabadas", "Introducción a VBA", "Formularios", "Automatización"] },
+  { id: 20, cat: "Tecnología", title: "AutoCAD", hours: "18 hrs", icon: Layout, obj: "Desarrollo de planos y proyectos de arquitectura/ingeniería.", topics: ["Interfaz y comandos", "Dibujo 2D", "Capas y propiedades", "Impresión y escalas"] },
+  { id: 21, cat: "Tecnología", title: "COBIT (Objetivos de Control)", hours: "18 hrs", icon: Binary, obj: "Marco de gobierno y gestión de TI.", topics: ["Principios COBIT", "Alineación estratégica", "Gobierno vs Gestión", "Modelos de madurez"] },
+  { id: 22, cat: "Tecnología", title: "ITIL (Gestión de Servicios TI)", hours: "18 hrs", icon: Server, obj: "Mejores prácticas para la gestión de servicios de TI.", topics: ["Ciclo de vida del servicio", "Mesa de ayuda", "Gestión de incidentes", "Gestión de cambios"] },
+  { id: 1, cat: "Soft Skills", title: "Liderazgo Efectivo", hours: "18 hrs", icon: Users, obj: "Desarrollo de habilidades para dirigir equipos de alto rendimiento.", topics: ["Estilos de liderazgo", "Inteligencia emocional", "Delegación efectiva", "Manejo de conflictos"] },
+  { id: 2, cat: "Soft Skills", title: "Atención a Clientes", hours: "12 hrs", icon: Heart, obj: "Técnicas de servicio y experiencia del cliente.", topics: ["Ciclo de servicio", "Manejo de quejas", "Comunicación empática", "Fidelización"] },
+  { id: 3, cat: "Soft Skills", title: "Comunicación Asertiva", hours: "12 hrs", icon: MessageSquare, obj: "Mejorar la claridad y efectividad en la comunicación.", topics: ["Barreras de comunicación", "Escucha activa", "Feedback constructivo", "Lenguaje no verbal"] },
+  { id: 4, cat: "Soft Skills", title: "Calidad en el Servicio", hours: "12 hrs", icon: Award, obj: "Estándares de calidad y cultura de servicio.", topics: ["Principios de calidad", "Expectativas del cliente", "Mejora continua", "Momentos de la verdad"] },
+  { id: 15, cat: "Soft Skills", title: "Comunicación Personal", hours: "18 hrs", icon: MessageSquare, obj: "Potencializar habilidades de oratoria y redacción.", topics: ["Hablar en público", "Estructura del mensaje", "Redacción ejecutiva", "Persuasión"] },
+  { id: 26, cat: "Soft Skills", title: "Técnicas de Negociación", hours: "18 hrs", icon: Briefcase, obj: "Estrategias para lograr acuerdos ganar-ganar.", topics: ["Estilos de negociación", "Preparación", "Manejo de objeciones", "Cierre de acuerdos"] },
+  { id: 14, cat: "Gestión", title: "Habilidades Directivas", hours: "20 hrs", icon: TrendingUp, obj: "Competencias para la alta dirección y toma de decisiones.", topics: ["Pensamiento estratégico", "Gestión del cambio", "Toma de decisiones", "Gestión del tiempo"] },
+  { id: 16, cat: "Gestión", title: "Eficiencia y Eficacia Laboral", hours: "18 hrs", icon: Zap, obj: "Optimización de recursos y productividad personal.", topics: ["Definición de objetivos", "Priorización", "Eliminación de desperdicios", "Enfoque a resultados"] },
+  { id: 17, cat: "Gestión", title: "Desarrollo de Negocios", hours: "18 hrs", icon: Globe, obj: "Creación y validación de modelos de negocio.", topics: ["Modelo Canvas", "Propuesta de valor", "Análisis de mercado", "Estrategia comercial"] },
+  { id: 18, cat: "Gestión", title: "Estructura Organizacional", hours: "18 hrs", icon: Layers, obj: "Diseño de organigramas y descripciones de puesto.", topics: ["Tipos de estructura", "Jerarquías y reportes", "Perfiles de puesto", "Manuales de organización"] },
+  { id: 19, cat: "Gestión", title: "Continuidad de Negocio (BCP)", hours: "18 hrs", icon: Activity, obj: "Estrategias para operar ante contingencias.", topics: ["Análisis de impacto (BIA)", "Planes de recuperación", "Gestión de crisis", "Pruebas de BCP"] },
+  { id: 23, cat: "Gestión", title: "Indicadores y Mapeo de Procesos", hours: "18 hrs", icon: Target, obj: "Gestión por procesos y KPIs.", topics: ["Diagramas de flujo", "Identificación de KPIs", "Tableros de control", "Optimización de procesos"] },
+  { id: 24, cat: "Gestión", title: "Gestión de Calidad ISO 9000", hours: "18 hrs", icon: Award, obj: "Fundamentos de sistemas de gestión de calidad.", topics: ["Principios ISO 9001", "Enfoque a procesos", "Auditoría interna", "Mejora continua"] },
+  { id: 25, cat: "Gestión", title: "Evaluación de Desempeño", hours: "18 hrs", icon: BarChart3, obj: "Medición del rendimiento del capital humano.", topics: ["Modelos de evaluación", "Feedback efectivo", "Planes de carrera", "Compensación variable"] },
+];
+
+// --- COMPONENTE: MODAL DE CURSOS ---
+const TrainingModal = ({ onClose }) => {
+  const [filter, setFilter] = useState('Todos');
+  const [selectedCourse, setSelectedCourse] = useState(null);
+  const categories = ['Todos', 'Normatividad', 'Tecnología', 'Soft Skills', 'Gestión'];
+  const filteredCourses = filter === 'Todos' ? courseCatalog : courseCatalog.filter(c => c.cat === filter);
+
+  return (
+    <div className="fixed inset-0 z-[70] bg-[#050505] overflow-y-auto animate-fade-in custom-scrollbar">
+      <div className="sticky top-0 z-50 bg-[#050505]/95 backdrop-blur-md border-b border-white/10 px-6 py-4 flex justify-between items-center shadow-xl">
+        <div className="flex items-center gap-3">
+          <GraduationCap className="text-indigo-500 w-8 h-8" />
+          <div><h2 className="text-xl font-bold text-white">Capacitación STPS</h2><p className="text-xs text-indigo-400">Instituto de Formación Certificada</p></div>
+        </div>
+        <button onClick={onClose} className="p-2 rounded-full hover:bg-white/10 text-gray-400 hover:text-white transition-colors"><X size={28} /></button>
+      </div>
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        <div className="text-center mb-12">
+           <div className="inline-block px-4 py-1 rounded-full border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 text-xs font-bold uppercase tracking-widest mb-4">Registro STPS: OAPR-770730-P19-0013</div>
+           <h1 className="text-4xl md:text-5xl font-black text-white mb-6">Impulsa el <span className="text-indigo-500">Talento</span> de tu Empresa</h1>
+           <p className="text-lg text-gray-400 max-w-2xl mx-auto">Ofrecemos 26 cursos registrados ante la Secretaría del Trabajo y Previsión Social (STPS), con emisión de constancias DC-3. Modalidades Presencial y En Línea.</p>
+        </div>
+        <div className="flex flex-wrap justify-center gap-3 mb-10">
+          {categories.map(cat => (<button key={cat} onClick={() => setFilter(cat)} className={`px-4 py-2 rounded-full text-sm font-bold transition-all ${filter === cat ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/25' : 'bg-[#1a1a20] text-gray-400 hover:bg-[#2a2a30] hover:text-white'}`}>{cat}</button>))}
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {filteredCourses.map(course => (
+            <div key={course.id} className="bg-[#111] border border-gray-800 rounded-2xl overflow-hidden hover:border-indigo-500/50 transition-all group flex flex-col">
+               <div className="p-5 flex-grow">
+                 <div className="flex justify-between items-start mb-4"><div className="p-2 bg-indigo-500/10 rounded-lg text-indigo-400 group-hover:text-white group-hover:bg-indigo-500 transition-colors">{React.createElement(course.icon, { size: 24 })}</div><span className="text-[10px] font-bold px-2 py-1 bg-white/5 rounded text-gray-500 border border-white/5">{course.hours}</span></div>
+                 <h3 className="font-bold text-white text-lg mb-2 leading-tight">{course.title}</h3><p className="text-xs text-gray-500 line-clamp-2">{course.obj}</p>
+               </div>
+               {selectedCourse === course.id && (
+                 <div className="px-5 pb-5 animate-fade-in bg-[#16161d] border-t border-white/5 pt-4">
+                   <p className="text-xs font-bold text-indigo-400 uppercase mb-2">Objetivo:</p><p className="text-xs text-gray-300 mb-4 leading-relaxed">{course.obj}</p>
+                   <p className="text-xs font-bold text-indigo-400 uppercase mb-2">Temario General:</p><ul className="text-xs text-gray-400 list-disc list-inside space-y-1">{course.topics.map((t, i) => <li key={i}>{t}</li>)}</ul>
+                 </div>
+               )}
+               <button onClick={() => setSelectedCourse(selectedCourse === course.id ? null : course.id)} className={`w-full py-3 text-xs font-bold uppercase tracking-wider transition-colors border-t border-white/5 ${selectedCourse === course.id ? 'bg-indigo-600 text-white' : 'bg-[#0a0a0c] text-gray-400 hover:text-white hover:bg-[#1a1a20]'}`}>{selectedCourse === course.id ? 'Cerrar Detalles' : 'Ver Temario'}</button>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// --- COMPONENTE: MODAL DE PAQUETES IA (NUEVO) ---
+const AiSolutionsModal = ({ onClose }) => {
+  return (
+    <div className="fixed inset-0 z-[70] bg-[#050505] overflow-y-auto animate-fade-in custom-scrollbar">
+      <div className="sticky top-0 z-50 bg-[#050505]/90 backdrop-blur-md border-b border-white/10 px-6 py-4 flex justify-between items-center">
+        <div className="flex items-center gap-3"><Cpu className="text-fuchsia-500 w-8 h-8" /><div><h2 className="text-xl font-bold text-white">Automatización IA</h2><p className="text-xs text-gray-400">Soluciones de Eficiencia Operativa</p></div></div>
+        <button onClick={onClose} className="p-2 rounded-full hover:bg-white/10 text-gray-400 hover:text-white transition-colors"><X size={28} /></button>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 py-12">
+        {/* Propuesta 3: Aranceles/Costos */}
+        <div className="text-center mb-16 space-y-6">
+          <div className="inline-block px-4 py-1 rounded-full border border-fuchsia-500/30 bg-fuchsia-500/10 text-fuchsia-300 text-xs font-bold uppercase tracking-widest mb-4">Optimización de Costos</div>
+          <h1 className="text-4xl md:text-6xl font-black text-white leading-tight">¿Te preocupa el aumento de <br/><span className="text-transparent bg-clip-text bg-gradient-to-r from-fuchsia-500 to-purple-600">costos operativos?</span></h1>
+          <p className="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed">Reduce gastos administrativos, optimiza procesos internos y mejora tu tiempo de respuesta con nuestra tecnología de automatización estratégica. Más utilidad, menos desperdicio.</p>
+        </div>
+
+        {/* Propuesta 2: 3 Cosas que puedes automatizar */}
+        <div className="bg-gradient-to-r from-[#1a1a20] to-[#0f0f12] rounded-3xl p-8 mb-20 border border-white/5 relative overflow-hidden group">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-fuchsia-600/10 rounded-full blur-3xl group-hover:bg-fuchsia-600/20 transition-all duration-700"></div>
+          <div className="grid md:grid-cols-2 gap-8 items-center relative z-10">
+            <div>
+              <h3 className="text-2xl font-bold text-white mb-4">🎯 3 Cosas que puedes automatizar hoy sin ser experto</h3>
+              <p className="text-gray-400 mb-6">Ya hay empresas haciéndolo. No te quedes atrás en la transformación digital.</p>
+              <ul className="space-y-3">
+                <li className="flex items-center gap-3 text-gray-300"><div className="bg-fuchsia-500/20 p-1 rounded"><Mail size={16} className="text-fuchsia-400"/></div> Gestión inteligente de Correos</li>
+                <li className="flex items-center gap-3 text-gray-300"><div className="bg-fuchsia-500/20 p-1 rounded"><FileText size={16} className="text-fuchsia-400"/></div> Procesamiento de Facturas</li>
+                <li className="flex items-center gap-3 text-gray-300"><div className="bg-fuchsia-500/20 p-1 rounded"><Calendar size={16} className="text-fuchsia-400"/></div> Agendas y Reuniones</li>
+              </ul>
+            </div>
+            <div className="bg-black/30 rounded-2xl p-6 border border-white/5 backdrop-blur-sm">
+              <div className="flex items-start gap-4 mb-4">
+                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-fuchsia-600 flex items-center justify-center font-bold text-white">IA</div>
+                <div className="bg-[#2a2a35] p-3 rounded-r-xl rounded-bl-xl text-sm text-gray-200">Hola, he detectado 3 facturas nuevas en tu correo. ¿Deseas que las procese y programe los pagos en el sistema contable?</div>
+              </div>
+              <div className="flex justify-end gap-4"><div className="bg-[#43a047] p-2 px-4 rounded-l-xl rounded-br-xl text-sm text-white font-medium">Sí, procesar y notificarme al terminar.</div></div>
+            </div>
+          </div>
+        </div>
+
+        {/* PAQUETES DE PRECIOS */}
+        <div className="grid lg:grid-cols-3 gap-8">
+          
+          {/* PAQUETE 1 */}
+          <div className="bg-[#111] rounded-3xl p-8 border border-gray-800 hover:border-gray-600 transition-all hover:-translate-y-2 flex flex-col relative overflow-hidden">
+            <div className="absolute top-0 right-0 p-4 opacity-10"><Bot size={100} /></div>
+            <div className="mb-6"><h3 className="text-xl font-bold text-gray-400 uppercase tracking-widest mb-2">Paquete Básico</h3><div className="flex items-baseline gap-1"><span className="text-4xl font-black text-white">$800</span><span className="text-sm text-gray-500">USD</span></div><p className="text-sm text-gray-500 mt-2">Para emprendedores y PyMEs</p></div>
+            <div className="text-gray-300 text-sm mb-6 min-h-[60px]">Automatiza tareas repetitivas de bajo riesgo y alta frecuencia para liberar tiempo operativo.</div>
+            <div className="space-y-4 mb-8 flex-grow">
+              <p className="text-xs font-bold text-gray-500 uppercase">Incluye hasta 3 tareas como:</p>
+              <ul className="space-y-3 text-sm text-gray-400">
+                <li className="flex gap-2"><CheckCircle2 size={16} className="text-green-500 shrink-0"/> Clasificación de correos</li>
+                <li className="flex gap-2"><CheckCircle2 size={16} className="text-green-500 shrink-0"/> Extracción datos (OCR)</li>
+                <li className="flex gap-2"><CheckCircle2 size={16} className="text-green-500 shrink-0"/> Chatbots básicos</li>
+                <li className="flex gap-2"><CheckCircle2 size={16} className="text-green-500 shrink-0"/> Contenido RRSS básico</li>
+                <li className="flex gap-2"><CheckCircle2 size={16} className="text-green-500 shrink-0"/> Traducción de textos</li>
+              </ul>
+            </div>
+             <div className="mt-auto pt-6 border-t border-white/10"><p className="text-[10px] text-gray-600 mb-4 text-center">*Pago mensual de mantenimiento directo con proveedor IA.</p><button className="w-full py-3 rounded-xl border border-white/20 text-white font-bold hover:bg-white hover:text-black transition-all">Solicitar Básico</button></div>
+          </div>
+
+          {/* PAQUETE 2 */}
+          <div className="bg-[#16161d] rounded-3xl p-8 border border-cyan-500/30 hover:border-cyan-500/60 shadow-[0_0_30px_rgba(6,182,212,0.1)] transition-all hover:-translate-y-2 flex flex-col relative overflow-hidden">
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 bg-cyan-600 text-white text-[10px] font-bold px-3 py-1 rounded-b-lg tracking-widest uppercase">Más Popular</div>
+            <div className="absolute top-0 right-0 p-4 opacity-10"><TrendingUp size={100} className="text-cyan-500"/></div>
+            <div className="mb-6 mt-2"><h3 className="text-xl font-bold text-cyan-400 uppercase tracking-widest mb-2">Crecimiento</h3><div className="flex items-baseline gap-1"><span className="text-4xl font-black text-white">$1,800</span><span className="text-sm text-gray-500">USD</span></div><p className="text-sm text-gray-500 mt-2">Empresas en expansión</p></div>
+            <div className="text-gray-300 text-sm mb-6 min-h-[60px]">La IA actúa como coordinadora de flujos de trabajo completos, interconectando actividades.</div>
+            <div className="space-y-4 mb-8 flex-grow">
+              <p className="text-xs font-bold text-gray-500 uppercase">1 Flujo operativo (o 4 actividades):</p>
+              <ul className="space-y-3 text-sm text-gray-300">
+                <li className="flex gap-2"><CheckCircle2 size={16} className="text-cyan-500 shrink-0"/> Flujo Atención al Cliente completo</li>
+                <li className="flex gap-2"><CheckCircle2 size={16} className="text-cyan-500 shrink-0"/> Filtrado de CVs y entrevistas</li>
+                <li className="flex gap-2"><CheckCircle2 size={16} className="text-cyan-500 shrink-0"/> Marketing automatizado (CRM)</li>
+                <li className="flex gap-2"><CheckCircle2 size={16} className="text-cyan-500 shrink-0"/> Validación y pago de facturas</li>
+                <li className="flex gap-2"><CheckCircle2 size={16} className="text-cyan-500 shrink-0"/> Web Scraping y análisis</li>
+              </ul>
+            </div>
+             <div className="mt-auto pt-6 border-t border-white/10"><p className="text-[10px] text-gray-600 mb-4 text-center">*Mantenimiento mensual directo con proveedor.</p><button className="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 text-white font-bold hover:shadow-lg hover:shadow-cyan-500/20 transition-all">Impulsar Crecimiento</button></div>
+          </div>
+
+          {/* PAQUETE 3 */}
+          <div className="bg-[#0f0f12] rounded-3xl p-8 border border-amber-500/50 hover:border-amber-400 shadow-[0_0_40px_rgba(245,158,11,0.15)] transition-all hover:-translate-y-2 flex flex-col relative overflow-hidden">
+            <div className="absolute top-0 right-0 p-4 opacity-10"><BrainCircuit size={100} className="text-amber-500"/></div>
+            <div className="mb-6"><h3 className="text-xl font-bold text-amber-500 uppercase tracking-widest mb-2">Paquete Elite</h3><div className="flex items-baseline gap-1"><span className="text-2xl font-black text-white mr-1">+</span><span className="text-4xl font-black text-white">$5,000</span><span className="text-sm text-gray-500">USD</span></div><p className="text-sm text-gray-500 mt-2">CEOs y Corporaciones</p></div>
+            <div className="text-gray-300 text-sm mb-6 min-h-[60px]">Sistemas complejos, predictivos y multicapa. Toma de decisiones autónoma e integraciones profundas.</div>
+            <div className="space-y-4 mb-8 flex-grow">
+              <p className="text-xs font-bold text-gray-500 uppercase">Desarrollo de Sistemas Avanzados:</p>
+              <ul className="space-y-3 text-sm text-gray-300">
+                <li className="flex gap-2"><CheckCircle2 size={16} className="text-amber-500 shrink-0"/> Ciberseguridad SIEM + IA</li>
+                <li className="flex gap-2"><CheckCircle2 size={16} className="text-amber-500 shrink-0"/> Análisis Financiero Predictivo</li>
+                <li className="flex gap-2"><CheckCircle2 size={16} className="text-amber-500 shrink-0"/> Mantenimiento IoT Industrial</li>
+                <li className="flex gap-2"><CheckCircle2 size={16} className="text-amber-500 shrink-0"/> Motores de Recomendación</li>
+                <li className="flex gap-2"><CheckCircle2 size={16} className="text-amber-500 shrink-0"/> Supply Chain Management</li>
+              </ul>
+            </div>
+             <div className="mt-auto pt-6 border-t border-white/10"><p className="text-[10px] text-gray-600 mb-4 text-center">*Requiere cotización de infraestructura (Cloud/Local).</p><button className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 text-white font-bold hover:shadow-lg hover:shadow-amber-500/20 transition-all">Cotizar Proyecto Elite</button></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const App = () => {
+  const [scrolled, setScrolled] = useState(false);
+  const [showSoatForm, setShowSoatForm] = useState(false);
+  const [showAiDetails, setShowAiDetails] = useState(false);
+  const [showTrainingDetails, setShowTrainingDetails] = useState(false);
+  const [formStep, setFormStep] = useState(1); 
+  const [userInput, setUserInput] = useState('');
+  const [inputError, setInputError] = useState(''); 
+  const [loadingProgress, setLoadingProgress] = useState(0);
+  const [loadingStep, setLoadingStep] = useState('');
+  const [reportData, setReportData] = useState(null);
+  const [reportCount, setReportCount] = useState(0);
+  const [activeTab, setActiveTab] = useState('soat');
+
+  const colors = { primary: "bg-[#43a047]", bg: "bg-[#050505]", cardBg: "bg-[#111]" };
+
+  useEffect(() => {
+    const handleScroll = () => { setScrolled(window.scrollY > 50); };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // --- CATALOGO DE PRODUCTOS ---
+  const products = {
+    soat: {
+      title: "Reporte de Seguridad SOAT™",
+      subtitle: "El estándar de oro en auditoría corporativa",
+      icon: <Shield className="w-8 h-8" />,
+      description: "No es solo una auditoría, es una radiografía de supervivencia empresarial. Analizamos sus vectores de riesgo bajo estándares ISO 27001 y NIST, entregando un reporte de inteligencia accionable.",
+      features: ["Diagnóstico de Cumplimiento", "Análisis de Vulnerabilidades", "Evaluación TPISA", "Matriz de Riesgos"],
+      gradient: "from-amber-500/20 to-green-900/40",
+      accentColor: "text-amber-400",
+      badgeStyle: "bg-amber-500/20 text-amber-300 border-amber-500/50 shadow-[0_0_15px_rgba(245,158,11,0.3)]",
+      borderColor: "border-amber-500/30",
+      iconBg: "bg-amber-500/10 text-amber-400",
+      buttonStyle: "bg-gradient-to-r from-amber-600 to-[#43a047] hover:from-amber-500 hover:to-[#2e7d32] text-white shadow-amber-900/20",
+      image: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&q=80&w=1000",
+      action: () => setShowSoatForm(true),
+      ctaText: "Generar Reporte Ahora"
+    },
+    ai: {
+      title: "Automatización con IA",
+      subtitle: "Evolución de procesos manuales a cognitivos",
+      icon: <Cpu className="w-8 h-8" />,
+      description: "Transformamos sus horas-hombre en eficiencia digital. Implementamos agentes de IA que automatizan flujos de trabajo, desde la atención al cliente hasta la gestión documental compleja.",
+      features: ["Procesamiento Inteligente (IDP)", "Orquestación RPA + AI", "Adaptación Digital", "Análisis Predictivo"],
+      gradient: "from-fuchsia-600/20 to-purple-900/40",
+      accentColor: "text-fuchsia-400",
+      badgeStyle: "bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/50 shadow-[0_0_15px_rgba(217,70,239,0.3)]",
+      borderColor: "border-fuchsia-500/30",
+      iconBg: "bg-fuchsia-500/10 text-fuchsia-400",
+      buttonStyle: "bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:from-fuchsia-500 hover:to-purple-500 text-white shadow-fuchsia-900/20",
+      image: "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&q=80&w=1000",
+      action: () => setShowAiDetails(true),
+      ctaText: "Consultar Agentes"
+    },
+    riskops: {
+      title: "Plataforma RiskOps 360",
+      subtitle: "Control, Administración y Prevención",
+      icon: <Activity className="w-8 h-8" />,
+      description: "La evolución del sistema SIACRE. Un tablero de comando unificado para la gestión de riesgos, continuidad de negocio y cumplimiento normativo en una sola interfaz segura en la nube.",
+      features: ["Monitoreo 24/7", "Gestión IAM", "Prevención PLD", "Dashboard Ejecutivo"],
+      gradient: "from-cyan-500/20 to-blue-900/40",
+      accentColor: "text-cyan-400",
+      badgeStyle: "bg-cyan-500/20 text-cyan-300 border-cyan-500/50 shadow-[0_0_15px_rgba(6,182,212,0.3)]",
+      borderColor: "border-cyan-500/30",
+      iconBg: "bg-cyan-500/10 text-cyan-400",
+      buttonStyle: "bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white shadow-cyan-900/20",
+      image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=1000",
+      action: () => {},
+      ctaText: "Ver Demo"
+    },
+    training: {
+      title: "Capacitación Certificada STPS",
+      subtitle: "Formación empresarial con validez oficial",
+      icon: <GraduationCap className="w-8 h-8" />,
+      description: "Somos una institución capacitadora registrada con 26 cursos activos. Otorgamos constancias DC-3 válidas ante la Secretaría del Trabajo para cumplir con la normativa mexicana de capacitación.",
+      features: ["Registro STPS Vigente", "26 Cursos Especializados", "Modalidad Presencial/Online", "Emisión de DC-3"],
+      gradient: "from-indigo-500/20 to-blue-900/40",
+      accentColor: "text-indigo-400",
+      badgeStyle: "bg-indigo-500/20 text-indigo-300 border-indigo-500/50 shadow-[0_0_15px_rgba(99,102,241,0.3)]",
+      borderColor: "border-indigo-500/30",
+      iconBg: "bg-indigo-500/10 text-indigo-400",
+      buttonStyle: "bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white shadow-indigo-900/20",
+      image: "https://images.unsplash.com/photo-1524178232363-1fb2b075b955?auto=format&fit=crop&q=80&w=1000",
+      action: () => setShowTrainingDetails(true),
+      ctaText: "Ver Catálogo de Cursos"
+    }
+  };
+
+  // --- CEREBRO LÓGICO v2.1 (Validación & Deducción) ---
+  const getContextualFindings = (text) => {
+    const lowerText = text.toLowerCase();
+    
+    // 1. Detección de Activos
+    let detectedAssets = [];
+    if(lowerText.match(/sql|base de datos|database|db|oracle|mysql/)) detectedAssets.push("Base de Datos (SQL/NoSQL)");
+    if(lowerText.match(/correo|email|buzon|spam|phishing|outlook|gmail|exchange|dominio/)) detectedAssets.push("Infraestructura de Correo / Dominio");
+    if(lowerText.match(/servidor|server|vps|nube|aws|azure|vm/)) detectedAssets.push("Servidores de Aplicación");
+    if(lowerText.match(/red|network|wifi|vpn|firewall|switch|router/)) detectedAssets.push("Infraestructura de Red");
+    if(lowerText.match(/pc|laptop|equipo|endpoint|usuario|movil/)) detectedAssets.push("Endpoints de Usuario");
+    if(detectedAssets.length === 0) detectedAssets.push("Entorno Tecnológico General");
+
+    let context = { findings: [], summary: "", matrixResult: "MEDIO", controls: [], assets: detectedAssets, reportType: "Evaluación de Riesgos" };
+
+    // 2. Escenarios Lógicos
+    // CASO A: EXTORSION / SPOOFING
+    if ((lowerText.includes("misma cuenta") || lowerText.includes("mismo correo") || lowerText.includes("mi cuenta")) && (lowerText.includes("extor") || lowerText.includes("correo") || lowerText.includes("email"))) {
+        context.reportType = "Respuesta a Incidentes (IR)";
+        context.matrixResult = "ALTO";
+        context.summary = "ALERTA DE SUPLANTACIÓN (SPOOFING): Se detecta campaña de extorsión (Sextortion/CEO Fraud) falsificando el remitente. Esto indica falta de autenticación de dominio (SPF/DMARC), no necesariamente compromiso de cuenta.";
+        context.findings = [
+            { id: "MAIL-01", desc: "Ausencia de registros SPF/DKIM/DMARC.", impOps: "Low", impData: "High", prob: "High", risk: "High", residual: "Low" },
+            { id: "MAIL-02", desc: "Suplantación de identidad exitosa.", impOps: "Medium", impData: "High", prob: "High", risk: "Critical", residual: "Low" }
+        ];
+        context.controls = [
+            { cat: "Seguridad Correo", map: "CIS 18.2 / NIST SI-4", desc: "Autenticación Dominio", rec: "Implementar DMARC en modo 'Reject'." },
+            { cat: "Concientización", map: "CIS 14.2", desc: "Ingeniería Social", rec: "Campaña anti-extorsión para usuarios." }
+        ];
+
+    // CASO B: RANSOMWARE
+    } else if (lowerText.match(/ransomware|secuestro|encriptado|rescate|virus|troyano|malware|cifrado/)) {
+      context.reportType = "Respuesta a Incidentes (IR)";
+      context.matrixResult = "CRÍTICO";
+      context.summary = "INCIDENTE MAYOR: Indicadores de compromiso (IoC) compatibles con Ransomware. Integridad de datos comprometida.";
+      context.findings = [
+        { id: "SEC-01", desc: "Exfiltración/Cifrado de datos.", impOps: "High", impData: "High", prob: "High", risk: "Critical", residual: "High" },
+        { id: "SEC-02", desc: "Propagación lateral activa.", impOps: "High", impData: "High", prob: "High", risk: "Critical", residual: "Medium" }
+      ];
+      context.controls = [
+        { cat: "Contención", map: "CIS 17 / NIST RS-2", desc: "Aislamiento", rec: "Desconectar equipos infectados de la red." },
+        { cat: "Recuperación", map: "CIS 11", desc: "Backups Offline", rec: "Validar integridad de respaldos antes de restaurar." }
+      ];
+
+    // CASO C: HARDENING (Preventivo)
+    } else if (lowerText.match(/configurar|nuevo|proteger|asegurar|implementar|tengo un|instalar|hardening|arquitectura/)) {
+      context.reportType = "Arquitectura de Seguridad";
+      context.matrixResult = "MEDIO";
+      context.summary = "SOLICITUD DE ENDURECIMIENTO: El análisis se centra en la reducción de la superficie de ataque para los activos declarados.";
+      context.findings = [
+        { id: "HRD-01", desc: "Configuración por defecto no auditada.", impOps: "Medium", impData: "High", prob: "Medium", risk: "Medium", residual: "Low" },
+        { id: "HRD-02", desc: "Servicios innecesarios habilitados.", impOps: "Low", impData: "Medium", prob: "Medium", risk: "Low", residual: "Low" }
+      ];
+      context.controls = [
+        { cat: "Configuración", map: "CIS 4 / NIST CM-2", desc: "Hardening Base", rec: "Aplicar guías CIS Benchmarks específicas." },
+        { cat: "Red", map: "CIS 12", desc: "Filtrado", rec: "Cerrar todos los puertos de entrada no esenciales." }
+      ];
+
+    // CASO DEFAULT: GAP ANALYSIS
+    } else {
+      context.reportType = "Gap Analysis (Diagnóstico)";
+      context.matrixResult = "BAJO";
+      context.summary = "EVALUACIÓN DE ESTADO ACTUAL: Se realiza un análisis de brechas sobre los controles generales de seguridad.";
+      context.findings = [
+        { id: "GAP-01", desc: "Falta de formalización en políticas.", impOps: "Low", impData: "Low", prob: "Medium", risk: "Low", residual: "Low" },
+        { id: "GAP-02", desc: "Inventario de activos incompleto.", impOps: "Medium", impData: "Medium", prob: "Medium", risk: "Medium", residual: "Low" }
+      ];
+      context.controls = [
+        { cat: "Gobierno", map: "CIS 1 / NIST ID.AM", desc: "Inventario", rec: "Implementar descubrimiento de activos." },
+        { cat: "Procesos", map: "ISO A.5.1", desc: "Políticas", rec: "Definir política general de seguridad." }
+      ];
+    }
+    return context;
+  };
+
+  const generateSoatData = (input) => {
+    const newCount = reportCount + 1;
+    setReportCount(newCount);
+    const date = new Date();
+    const contextData = getContextualFindings(input);
+    const folio = `RS-${date.getFullYear()}-${(date.getMonth()+1).toString().padStart(2,'0')}-${newCount.toString().padStart(4,'0')}`;
+
+    const matrixData = { 
+      "High-High": contextData.findings.filter(f => f.impOps === "High" && f.prob === "High").map(f => f.id), 
+      "High-Medium": contextData.findings.filter(f => f.impOps === "High" && f.prob === "Medium").map(f => f.id), 
+      "High-Low": contextData.findings.filter(f => f.impOps === "High" && f.prob === "Low").map(f => f.id), 
+      "Medium-High": contextData.findings.filter(f => f.impOps === "Medium" && f.prob === "High").map(f => f.id), 
+      "Medium-Medium": contextData.findings.filter(f => f.impOps === "Medium" && f.prob === "Medium").map(f => f.id), 
+      "Medium-Low": contextData.findings.filter(f => f.impOps === "Medium" && f.prob === "Low").map(f => f.id), 
+      "Low-High": contextData.findings.filter(f => f.impOps === "Low" && f.prob === "High").map(f => f.id), 
+      "Low-Medium": contextData.findings.filter(f => f.impOps === "Low" && f.prob === "Medium").map(f => f.id), 
+      "Low-Low": contextData.findings.filter(f => f.impOps === "Low" && f.prob === "Low").map(f => f.id) 
+    };
+
+    return {
+      folio,
+      header: { system: "Infraestructura Crítica", area: "CISO Office", date: date.toLocaleDateString(), evaluator: "SOAT AI Engine v5.0", scope: "ISO/IEC 27001 & NIST" },
+      title: contextData.reportType.toUpperCase(),
+      executiveSummary: contextData.summary,
+      scopeAndAssets: { objective: "Determinar postura de seguridad y acciones de remediación.", assets: contextData.assets },
+      threats: [{ name: "Vector Principal Detectado", method: "Basado en análisis heurístico del input.", impact: "Variable según criticidad." }],
+      riskAssessmentTable: contextData.findings,
+      matrixData,
+      matrixResult: contextData.matrixResult,
+      controls: contextData.controls,
+      checklist: ["Inventario de activos", "Protección Endpoint", "Gestión de Vuln.", "Cifrado", "Control de Accesos", "Seguridad Física", "OpsSec", "Respuesta Incidentes", "BCP/DRP", "Cumplimiento", "Backups", "Logs", "Gestión Cambios", "Desarrollo Seguro", "Proveedores"],
+      conclusion: `El análisis automatizado clasifica este escenario como ${contextData.reportType} con un nivel de riesgo ${contextData.matrixResult}.`,
+      nextSteps: { short: ["Validar alcance de activos.", "Ejecutar contención."], medium: ["Revisión de políticas.", "Hardening base."], long: ["Auditoría de seguimiento.", "Mejora continua."] }
+    };
+  };
+
+  const validateAndGenerate = () => {
+    // 1. Validación de Longitud
+    if (userInput.length < 25) {
+      setInputError("⚠️ Entrada insuficiente: Describa el problema con más detalle (mínimo 25 caracteres).");
+      return;
+    }
+    // 2. Validación Semántica
+    const specificIndicators = ['servidor', 'server', 'pc', 'red', 'wifi', 'base de datos', 'sql', 'nube', 'correo', 'email', 'cuenta', 'usuario', 'lento', 'virus', 'ransomware', 'extor', 'phishing', 'ataque', 'hacker', 'password', 'configurar', 'instalar', 'proteger', 'misma cuenta'];
+    if (!specificIndicators.some(i => userInput.toLowerCase().includes(i))) {
+       setInputError("❌ Error de Congruencia: Solicitud genérica. Mencione ACTIVOS (ej. 'Mi servidor') o SÍNTOMAS (ej. 'está lento', 'tiene virus').");
+       return;
+    }
+
+    setInputError('');
+    setFormStep(2);
+    const steps = ["Iniciando Motor Heurístico...", "Identificando Activos...", "Correlacionando ISO 27001...", "Calculando Riesgos...", "Generando Reporte..."];
+    let i = 0;
+    const interval = setInterval(() => {
+      if (i >= steps.length) {
+        clearInterval(interval);
+        setReportData(generateSoatData(userInput));
+        setFormStep(3);
+      } else {
+        setLoadingStep(steps[i]);
+        setLoadingProgress(Math.round(((i+1)/steps.length)*100));
+        i++;
+      }
+    }, 800); 
+  };
+
+  const handlePrintPDF = () => {
+    const printWindow = window.open('', '', 'height=800,width=1000');
+    const userLogoUrl = "https://drive.google.com/thumbnail?id=17qdtsa3ZOz1lAY0_Q-ozxgcyZfdWKKeH&sz=w1000";
+    const renderPdfCell = (bg, data) => `<td class="${bg}" style="border:1px solid #333;height:50px;text-align:center;padding:2px;">${data && data.length > 0 ? data.map(id => `<div style="background:#000;color:#fff;font-size:7pt;padding:1px 3px;border-radius:3px;display:inline-block;margin:1px;">${id}</div>`).join('') : '<span style="color:#aaa;">-</span>'}</td>`;
+
+    const htmlContent = `
+      <html><head><title>SOAT-${reportData.folio}</title>
+      <style>
+        @page { margin: 1.5cm; margin-bottom: 2.5cm; }
+        body { font-family:Helvetica,Arial,sans-serif; color:#333; font-size:10pt; }
+        .footer { position:fixed; bottom:0; left:0; right:0; text-align:center; font-size:7pt; color:#999; border-top:1px solid #eee; padding-top:5px; height:20px; }
+        table, .section-title, ul, p { page-break-inside:avoid; }
+        .page-break-before { page-break-before:always; }
+        .header { border-bottom:3px solid #43a047; padding-bottom:20px; margin-bottom:30px; display:flex; justify-content:space-between; align-items:flex-end; }
+        h1 { text-align:center; font-size:18pt; margin:30px 0; }
+        .section-title { background:#f0fdf4; color:#166534; padding:8px 15px; font-weight:bold; margin-top:25px; border-left:5px solid #43a047; text-transform:uppercase; }
+        table { width:100%; border-collapse:collapse; margin-top:15px; font-size:9pt; }
+        th { background:#166534; color:#fff; padding:8px; text-align:left; }
+        td { border:1px solid #ddd; padding:8px; vertical-align:top; }
+        .risk-crit { background:#b91c1c; color:#fff; font-weight:bold; text-align:center; padding:2px; border-radius:4px; }
+        .risk-high { background:#c2410c; color:#fff; font-weight:bold; text-align:center; padding:2px; border-radius:4px; }
+        .risk-med { background:#eab308; color:#000; font-weight:bold; text-align:center; padding:2px; border-radius:4px; }
+        .risk-low { background:#22c55e; color:#fff; font-weight:bold; text-align:center; padding:2px; border-radius:4px; }
+        .bg-red { background:#fecaca; } .bg-orange { background:#fed7aa; } .bg-yellow { background:#fef08a; } .bg-green { background:#bbf7d0; }
+        .checklist-item { margin-bottom:5px; }
+      </style>
+      </head><body>
+      <div class="header"><div><img src="${userLogoUrl}" style="height:60px;object-fit:contain;" /></div><div style="text-align:right;font-size:9pt;"><strong>Folio:</strong> ${reportData.folio}<br/><strong>Fecha:</strong> ${reportData.header.date}</div></div>
+      <h1>${reportData.title}</h1>
+      <div class="section-title">1. Resumen Ejecutivo</div><p>${reportData.executiveSummary}</p>
+      <div class="section-title">2. Alcance y Activos</div><ul>${reportData.scopeAndAssets.assets.map(a=>`<li>${a}</li>`).join('')}</ul>
+      <div class="section-title">3. Amenazas</div><ul>${reportData.threats.map(t=>`<li><strong>${t.name}:</strong> ${t.method}</li>`).join('')}</ul>
+      <div class="section-title">4. Evaluación de Riesgo</div>
+      <table><thead><tr><th>ID</th><th>Hallazgo</th><th>Riesgo</th><th>Residual</th></tr></thead><tbody>${reportData.riskAssessmentTable.map(r=>`<tr><td><strong>${r.id}</strong></td><td>${r.desc}</td><td><div class="${r.risk==='Critical'?'risk-crit':r.risk==='High'?'risk-high':r.risk==='Medium'?'risk-med':'risk-low'}">${r.risk}</div></td><td>${r.residual}</td></tr>`).join('')}</tbody></table>
+      <div class="section-title">5. Matriz de Riesgos</div>
+      <div style="display:flex;justify-content:center;margin-top:20px;"><table style="width:60%;border:2px solid #000;">
+        <tr><td style="border:none;text-align:right;">Alto</td>${renderPdfCell('bg-yellow', reportData.matrixData["High-Low"])}${renderPdfCell('bg-orange', reportData.matrixData["High-Medium"])}${renderPdfCell('bg-red', reportData.matrixData["High-High"])}</tr>
+        <tr><td style="border:none;text-align:right;">Medio</td>${renderPdfCell('bg-green', reportData.matrixData["Medium-Low"])}${renderPdfCell('bg-yellow', reportData.matrixData["Medium-Medium"])}${renderPdfCell('bg-orange', reportData.matrixData["Medium-High"])}</tr>
+        <tr><td style="border:none;text-align:right;">Bajo</td>${renderPdfCell('bg-green', reportData.matrixData["Low-Low"])}${renderPdfCell('bg-green', reportData.matrixData["Low-Medium"])}${renderPdfCell('bg-yellow', reportData.matrixData["Low-High"])}</tr>
+        <tr><td></td><td style="text-align:center;">Baja</td><td style="text-align:center;">Media</td><td style="text-align:center;">Alta</td></tr>
+      </table></div>
+      <div class="section-title">6. Controles Recomendados</div><table><thead><tr><th>Categoría</th><th>Recomendación</th></tr></thead><tbody>${reportData.controls.map(c=>`<tr><td>${c.cat}</td><td>${c.rec}</td></tr>`).join('')}</tbody></table>
+      
+      <!-- CHECKLIST AGREGADO -->
+      <div class="section-title">7. Lista de Verificación de Mitigación</div>
+      <div style="column-count:2;font-size:8pt;margin-top:10px;">
+        ${reportData.checklist.map(item => `<div class="checklist-item">[ ] ${item}</div>`).join('')}
+      </div>
+
+      <div class="page-break-before"></div>
+      <div class="section-title">8. Conclusión</div><p>${reportData.conclusion}</p>
+      <div class="section-title">9. Pasos Siguientes</div><ul>${reportData.nextSteps.short.map(s=>`<li>${s}</li>`).join('')}</ul>
+      <div class="footer">Confidencial - SOAT Platform ID: ${Math.random().toString(36).substring(7).toUpperCase()}</div>
+      </body></html>
+    `;
+    printWindow.document.write(htmlContent);
+    printWindow.document.close();
+    printWindow.print();
+  };
+
+  const MatrixHeatmap = ({ data }) => (
+    <div className="flex flex-col items-center">
+      <div className="flex items-center">
+        <div className="text-[9px] text-gray-500 font-bold uppercase -rotate-90 whitespace-nowrap mr-2 w-4">Impacto (Y)</div>
+        <div className="grid grid-cols-3 gap-1 w-40 bg-[#222] p-1 border border-gray-700">
+           {["High-Low", "High-Medium", "High-High", "Medium-Low", "Medium-Medium", "Medium-High", "Low-Low", "Low-Medium", "Low-High"].map((key) => {
+             let color = "bg-green-500/50";
+             if (key.includes("High-High")) color = "bg-red-600";
+             else if (key.includes("High") || key.includes("Medium-High")) color = "bg-orange-500/80";
+             else if (key.includes("Medium")) color = "bg-yellow-500/80";
+             return <div key={key} className={`h-12 ${color} flex flex-col justify-center items-center text-[6px] text-white font-bold`}>{data[key]?.length > 0 ? data[key].map(id=><span key={id} className="block">{id}</span>) : <span className="opacity-30">-</span>}</div>;
+           })}
+        </div>
+      </div>
+      <div className="text-[9px] text-gray-500 font-bold uppercase mt-2">Probabilidad (X)</div>
+    </div>
+  );
+
+  const LegacyServiceCard = ({ title, desc, Icon, colorClass }) => (
+    <div className="group relative p-6 bg-[#0a0a0a] rounded-xl border border-gray-800 hover:border-[#43a047]/50 transition-all duration-300 hover:shadow-[0_0_15px_rgba(67,160,71,0.1)] hover:-translate-y-1">
+      <Icon className={`w-8 h-8 mb-4 transition-transform duration-300 group-hover:scale-110 ${colorClass}`} />
+      <h3 className="text-lg font-bold text-white mb-2 relative z-10 group-hover:text-[#43a047] transition-colors">{title}</h3>
+      <p className="text-gray-500 text-sm relative z-10 group-hover:text-gray-300">{desc}</p>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-[#050505] text-gray-200 font-sans selection:bg-[#43a047] selection:text-white">
+      {/* NAVBAR */}
+      <nav className={`fixed w-full z-50 transition-all ${scrolled ? 'bg-[#050505]/95 border-b border-[#333]' : 'bg-transparent'}`}>
+        <div className="max-w-7xl mx-auto px-4 h-20 flex justify-between items-center">
+            <div className="flex items-center gap-2 cursor-pointer"><SoatLogo /></div>
+            <div className="hidden md:flex space-x-8 items-center">
+              <a href="#inicio" className="hover:text-[#43a047]">Inicio</a>
+              <a href="#soluciones" className="hover:text-[#43a047]">Soluciones</a>
+              <a href="#servicios" className="hover:text-[#43a047]">Servicios</a>
+              <button onClick={()=>setShowSoatForm(true)} className="bg-white text-black hover:bg-[#43a047] hover:text-white px-5 py-2 rounded-full font-bold shadow-lg transition-transform hover:scale-105">Acceso Clientes</button>
+            </div>
+        </div>
+      </nav>
+
+      {/* MODAL APP: SOAT */}
+      {showSoatForm && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/95 backdrop-blur-md animate-fade-in">
+          <div className="bg-[#0f0f12] w-full max-w-5xl h-[92vh] rounded-3xl border border-[#43a047]/30 shadow-2xl flex flex-col relative overflow-hidden">
+            <div className="p-6 border-b border-white/10 flex justify-between items-center bg-[#141418]">
+              <div className="flex items-center gap-3"><div className="bg-[#43a047]/20 p-2 rounded-lg"><Shield className="text-[#43a047]" size={24} /></div><div><h3 className="font-bold text-white text-lg">SOAT ENGINE <span className="text-[#43a047]">v5.0</span></h3><p className="text-xs text-gray-500">ISO/IEC 27001 Certified Module</p></div></div>
+              <button onClick={() => setShowSoatForm(false)} className="text-gray-500 hover:text-white"><X size={24}/></button>
+            </div>
+            
+            <div className="p-8 flex-grow overflow-y-auto custom-scrollbar bg-gradient-to-b from-[#0f0f12] to-[#050505]">
+              {formStep === 1 && (
+                <div className="space-y-8 max-w-3xl mx-auto mt-10">
+                  <div className={`bg-[#1a1a20] border-l-4 ${inputError?'border-red-500':'border-[#43a047]'} p-6 rounded-r-xl shadow-lg`}>
+                    <div className="flex gap-4"><Info className={inputError?'text-red-500':'text-[#43a047]'} size={24}/><div><h4 className={`text-sm font-bold uppercase mb-1 ${inputError?'text-red-500':'text-[#43a047]'}`}>{inputError || 'Instrucciones'}</h4><p className="text-sm text-gray-400">{inputError || "Ingrese descripción técnica (Activos + Síntomas)."}</p></div></div>
+                  </div>
+                  <textarea className="w-full h-48 bg-[#0a0a0c] border border-white/10 rounded-xl p-6 text-white font-mono focus:border-[#43a047] outline-none shadow-2xl" placeholder="> Ej: Mi servidor de correo está enviando emails de extorsión desde mi misma cuenta..." value={userInput} onChange={(e)=>{setUserInput(e.target.value);setInputError('');}}></textarea>
+                </div>
+              )}
+
+              {formStep === 2 && (
+                <div className="flex flex-col items-center justify-center h-full space-y-8">
+                  <div className="relative w-48 h-48 flex justify-center items-center"><div className="absolute inset-0 border-4 border-cyan-500/30 rounded-full animate-spin"></div><Shield className="w-8 h-8 animate-pulse text-white"/></div>
+                  <div className="text-center"><div className="text-2xl font-black text-white">{loadingProgress}%</div><div className="text-sm font-mono text-cyan-400 bg-cyan-900/20 px-3 py-1 rounded-full">{loadingStep}</div></div>
+                </div>
+              )}
+
+              {formStep === 3 && reportData && (
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 h-full">
+                  <div className="lg:col-span-8 space-y-6 overflow-y-auto pr-4 custom-scrollbar">
+                    <div className="bg-[#16161d] p-6 rounded-2xl border border-white/5"><h3 className="text-xs font-bold text-[#43a047] mb-2 uppercase flex items-center gap-2"><FileText size={14}/> Resumen Ejecutivo</h3><p className="text-sm text-gray-300 text-justify">{reportData.executiveSummary}</p></div>
+                    <div><h3 className="text-xs font-bold text-white mb-4 uppercase flex items-center gap-2"><Target size={14}/> Hallazgos</h3><div className="border border-white/10 rounded-xl overflow-hidden bg-[#16161d]"><table className="w-full text-xs text-left"><thead className="bg-[#1a1a20] text-gray-400"><tr><th className="p-3">ID</th><th className="p-3">Desc</th><th className="p-3">Riesgo</th></tr></thead><tbody className="divide-y divide-white/5">{reportData.riskAssessmentTable.map((r,i)=>(<tr key={i}><td className="p-3 text-[#43a047]">{r.id}</td><td className="p-3 text-gray-300">{r.desc}</td><td className={`p-3 font-bold ${r.risk==='Critical'?'text-red-500':r.risk==='High'?'text-orange-500':'text-yellow-500'}`}>{r.risk}</td></tr>))}</tbody></table></div></div>
+                    <h3 className="text-xs font-bold text-white mt-4 mb-2 uppercase flex items-center gap-2"><Shield size={14}/> Controles Requeridos</h3>
+                    <div className="grid grid-cols-2 gap-4">{reportData.controls.map((c,i)=>(<div key={i} className="bg-[#16161d] p-4 rounded-xl border border-white/5"><div className="text-[10px] text-[#43a047] font-bold uppercase mb-1">{c.cat}</div><div className="text-xs text-gray-400">Recomendación: {c.rec}</div></div>))}</div>
+                  </div>
+                  <div className="lg:col-span-4 space-y-6">
+                    <div className="bg-[#16161d] p-6 rounded-2xl border border-white/5 flex flex-col items-center"><h3 className="text-[10px] font-bold text-gray-400 mb-6 uppercase">Mapa de Calor</h3><MatrixHeatmap data={reportData.matrixData}/><div className="mt-6"><div className={`px-3 py-1 rounded text-xs font-bold ${reportData.matrixResult==='CRÍTICO'?'bg-red-500 text-white':'bg-orange-500 text-black'}`}>NIVEL: {reportData.matrixResult}</div></div></div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="p-6 border-t border-white/10 bg-[#141418] flex justify-between items-center">
+               {formStep === 3 ? (
+                 <><button onClick={()=>{setFormStep(1);setUserInput('');setReportData(null);}} className="text-sm text-gray-400 hover:text-white">Nuevo Análisis</button><button onClick={handlePrintPDF} className="bg-[#43a047] text-white px-6 py-3 rounded-xl font-bold text-sm flex gap-2 hover:bg-[#2e7d32]"><Printer size={18}/> Imprimir Reporte</button></>
+               ) : (
+                 <button onClick={validateAndGenerate} className="ml-auto bg-[#43a047] text-white px-8 py-3 rounded-xl font-bold shadow-lg hover:bg-[#2e7d32] flex gap-2" disabled={!userInput}>Generar Reporte <ChevronRight size={18}/></button>
+               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL APP: AI SOLUTIONS */}
+      {showAiDetails && <AiSolutionsModal onClose={() => setShowAiDetails(false)} />}
+      
+      {/* MODAL APP: TRAINING COURSES */}
+      {showTrainingDetails && <TrainingModal onClose={() => setShowTrainingDetails(false)} />}
+
+      {/* HERO SECTION */}
+      <section id="inicio" className="pt-40 pb-20 relative flex items-center min-h-[80vh]">
+        <YouTubeBackground />
+        <div className="max-w-5xl mx-auto px-4 text-center relative z-10">
+          <SoatSlogan />
+          <h1 className="text-6xl font-black text-white mb-8">Defensa <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#43a047] to-[#81c784]">corporativa</span></h1>
+          <p className="text-xl text-gray-300 mb-12 max-w-2xl mx-auto font-light leading-relaxed">Plataforma de auditoría automatizada y gestión de riesgos RiskOps alineada a estándares globales (ISO/NIST).</p>
+          <button onClick={()=>setShowSoatForm(true)} className="px-10 py-5 bg-[#43a047] text-white font-bold rounded-full hover:bg-[#2e7d32] shadow-lg flex items-center gap-3 mx-auto transform hover:scale-105">GENERAR REPORTE <ArrowRight size={20}/></button>
+        </div>
+      </section>
+
+      {/* ECOSISTEMA (TABS) */}
+      <section id="soluciones" className="py-24 bg-[#0f0f12]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16"><h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Ecosistema de Innovación</h2><p className="text-gray-400">Nuestras cuatro columnas vertebrales para la empresa moderna.</p></div>
+          <div className="grid lg:grid-cols-12 gap-8">
+            <div className="lg:col-span-4 space-y-4">
+              {Object.keys(products).map((key) => { const isActive = activeTab === key; const prod = products[key]; return (
+                  <button key={key} onClick={() => setActiveTab(key)} className={`w-full text-left p-6 rounded-2xl border transition-all duration-300 group ${isActive ? `bg-gradient-to-r from-white/10 to-transparent ${prod.borderColor} shadow-lg` : 'bg-transparent border-white/10 hover:border-white/30 hover:bg-white/5'}`}>
+                    <div className="flex items-center gap-4"><div className={`p-3 rounded-xl transition-transform group-hover:scale-110 ${isActive ? prod.iconBg : 'bg-black/20 text-gray-500'}`}>{prod.icon}</div><div><h3 className={`font-bold text-lg ${isActive ? 'text-white' : 'text-gray-400 group-hover:text-white'}`}>{prod.title}</h3></div></div>
+                  </button>
+                ); })}
+            </div>
+            <div className="lg:col-span-8">
+              <div className={`h-full bg-[#16161d] border rounded-3xl p-10 relative overflow-hidden shadow-2xl transition-colors duration-500 ${products[activeTab].borderColor}`}>
+                <div className="absolute right-0 top-0 h-full w-2/3 opacity-20 mix-blend-screen bg-no-repeat bg-cover bg-right pointer-events-none transition-all duration-700" style={{ backgroundImage: `url(${products[activeTab].image})`, maskImage: 'linear-gradient(to right, transparent, black)' }}></div>
+                <div className={`absolute top-0 right-0 w-[600px] h-[600px] bg-gradient-to-b ${products[activeTab].gradient} opacity-40 blur-[100px] rounded-full pointer-events-none transition-all duration-700`}></div>
+                <div className="relative z-10 animate-fade-in"><span className={`inline-block px-4 py-1 rounded-full text-xs font-bold tracking-wider uppercase mb-6 border ${products[activeTab].badgeStyle}`}>PRODUCTO DESTACADO</span><h3 className="text-4xl font-bold text-white mb-4 drop-shadow-md">{products[activeTab].title}</h3><p className={`text-xl mb-8 font-light ${products[activeTab].accentColor}`}>{products[activeTab].subtitle}</p><p className="text-gray-300 text-lg leading-relaxed mb-10 border-l-4 border-white/10 pl-6 max-w-xl">{products[activeTab].description}</p>
+                  <div className="grid sm:grid-cols-2 gap-6 mb-12">{products[activeTab].features.map((feature, index) => (<div key={index} className="flex items-start gap-3"><CheckCircle2 className={`mt-1 shrink-0 ${products[activeTab].accentColor}`} size={18} /><span className="text-gray-300 font-medium">{feature}</span></div>))}</div>
+                  <button onClick={products[activeTab].action} className={`flex items-center gap-2 px-8 py-4 rounded-xl font-bold transition-all transform hover:-translate-y-1 hover:shadow-lg ${products[activeTab].buttonStyle}`}>{products[activeTab].ctaText} <ChevronRight size={18} /></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* VIDEO SECTION */}
+      <section className="py-24 bg-[#0a0a0a] relative">
+        <div className="max-w-7xl mx-auto px-4">
+           <div className="p-[2px] rounded-3xl bg-gradient-to-r from-cyan-500 via-purple-500 to-pink-500 shadow-2xl">
+             <div className="bg-[#111] rounded-[22px] overflow-hidden grid md:grid-cols-2 h-full">
+               <div className="relative aspect-video group"><iframe className="w-full h-full object-cover" src="https://www.youtube.com/embed/gHJEgaO4iJc" title="SOAT Security Podcast" allowFullScreen></iframe><div className="absolute inset-0 bg-black/80 flex items-center justify-center -z-10"><p className="text-xs text-gray-500 px-10 text-center">Si el video no carga, es posible que el propietario restrinja la reproducción en sitios incrustados. (Error 150/153 de YouTube).</p></div></div>
+               <div className="p-12 flex flex-col justify-center bg-[#111] relative overflow-hidden"><div className="absolute top-0 right-0 w-64 h-64 bg-fuchsia-500/10 rounded-full blur-[80px]"></div><div className="text-cyan-400 text-xs font-bold uppercase tracking-widest mb-4 flex items-center gap-2"><Play size={12} fill="currentColor"/> Podcast Oficial</div><h3 className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400 mb-6">Ciberseguridad <br/> <span className="text-fuchsia-500">@soatmexico</span></h3><p className="text-gray-400 mb-8 leading-relaxed z-10">Análisis profundos de tendencias, entrevistas con expertos y estrategias de defensa activas. Suscríbete a nuestro canal para mantenerte un paso adelante de las amenazas.</p><a href="https://youtube.com/@soatmexico" target="_blank" className="text-white font-bold hover:text-cyan-400 flex items-center gap-2 transition-colors z-10 group">Ir al canal completo <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform"/></a></div>
+             </div>
+           </div>
+        </div>
+      </section>
+
+      {/* SERVICIOS LEGACY */}
+      <section id="servicios" className="py-24 bg-[#050505]">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="text-center mb-16"><h2 className="text-3xl font-bold text-white mb-4">Servicios Integrales</h2><div className="w-20 h-1 bg-gradient-to-r from-[#43a047] to-cyan-500 mx-auto rounded-full"></div></div>
+          <div className="grid md:grid-cols-3 gap-6">
+            <LegacyServiceCard title="PLD & Cumplimiento" desc="Auditorías normativas CNBV." Icon={Search} colorClass="text-blue-500" />
+            <LegacyServiceCard title="Infraestructura Crítica" desc="Soporte técnico 24/7." Icon={Server} colorClass="text-purple-500" />
+            <LegacyServiceCard title="Seguridad Ofensiva" desc="Pentesting y Red Teaming." Icon={Lock} colorClass="text-red-500" />
+            <LegacyServiceCard title="Normatividad ISO" desc="Consultoría ISO 27001." Icon={FileText} colorClass="text-yellow-500" />
+            <LegacyServiceCard title="Seguridad Física" desc="Biometría y CCTV." Icon={Shield} colorClass="text-green-500" />
+            <LegacyServiceCard title="Continuidad (BCP)" desc="Planes de recuperación." Icon={Zap} colorClass="text-orange-500" />
+          </div>
+        </div>
+      </section>
+
+      <footer className="py-12 border-t border-[#1a1a1a] bg-[#0a0a0a] text-center"><div className="flex justify-center items-center gap-2 mb-4"><SoatLogo className="h-8 w-auto opacity-70" /></div><p className="text-gray-600 text-sm">&copy; {new Date().getFullYear()} SOAT - Seguridad para la Operación, Administración y Tecnología.</p></footer>
+    </div>
+  );
+};
+
+export default App;
